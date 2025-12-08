@@ -88,7 +88,6 @@ void node_math_update(bNodeTree *ntree, bNode *node)
   /* Modern: Access NodeShaderMath storage for operation. */
   BLI_assert(storage);
   const int op = storage->operation;
-  bNodeSocket *sock1 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 0));
   bNodeSocket *sock2 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 1));
   bNodeSocket *sock3 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 2));
 
