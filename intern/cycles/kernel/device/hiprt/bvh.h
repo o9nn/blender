@@ -37,9 +37,9 @@ ccl_device_intersect bool scene_intersect(KernelGlobals kg,
   hiprtRay ray_hip;
   SET_HIPRT_RAY(ray_hip, ray)
 
-  RayPayload payload;
-  payload.self = ray->self;
-  payload.visibility = visibility;
+  BVHPayload payload;
+  payload.ray_self = ray->self;
+  payload.ray_visibility = visibility;
   payload.ray_time = ray->time;
 
   hiprtHit hit;
@@ -155,33 +155,18 @@ ccl_device_intersect bool scene_intersect_local(KernelGlobals kg,
 #endif /*__BVH_LOCAL__ */
 
 #ifdef __TRANSPARENT_SHADOWS__
-ccl_device_intersect void scene_intersect_shadow_all(KernelGlobals kg,
-                                                     IntegratorShadowState state,
-                                                     const ccl_private Ray *ray,
-                                                     const uint visibility,
-                                                     const uint max_transparent_hits,
-                                                     ccl_private uint *num_recorded_hits,
-                                                     ccl_private float *throughput)
+ccl_device_inline void scene_intersect_shadow_all_hiprt(
+    KernelGlobals kg,
+    const ccl_private Ray *ccl_restrict ray,
+    ccl_private BVHShadowAllPayload &ccl_restrict payload)
 {
-  *throughput = 1.0f;
-  *num_recorded_hits = 0;
-
-  if (!scene_intersect_valid(ray)) {
-    return;
-  }
-
   hiprtRay ray_hip;
   SET_HIPRT_RAY(ray_hip, ray)
 
-  ShadowPayload payload;
-  payload.self = ray->self;
-  payload.visibility = visibility;
-  payload.ray_time = ray->time;
-  payload.in_state = state;
-  payload.max_transparent_hits = max_transparent_hits;
-  payload.num_transparent_hits = 0;
-  payload.r_num_recorded_hits = num_recorded_hits;
-  payload.r_throughput = throughput;
+  /* TODO(sergey): Avoid possible extra copy of visibility here.
+   * It might be optimized out, but would be good to be explicit about it. Its usage is a bit
+   * hidden: the GET_TRAVERSAL_ANY_HIT() macro accesses the variable. */
+  const uint visibility = payload.ray_visibility;
 
   GET_TRAVERSAL_STACK()
   GET_TRAVERSAL_ANY_HIT(table_shadow_intersect, 1, ray->time)
@@ -212,9 +197,9 @@ ccl_device_intersect bool scene_intersect_volume(KernelGlobals kg,
 
   SET_HIPRT_RAY(ray_hip, ray)
 
-  RayPayload payload;
-  payload.self = ray->self;
-  payload.visibility = visibility;
+  BVHPayload payload;
+  payload.ray_self = ray->self;
+  payload.ray_visibility = visibility;
   payload.ray_time = ray->time;
 
   GET_TRAVERSAL_STACK()
