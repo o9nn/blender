@@ -16,7 +16,13 @@
 
 namespace blender::gpu {
 
-TexturePool::~TexturePool()
+TexturePool &TexturePool::get()
+{
+  BLI_assert(GPU_context_active_get() != nullptr);
+  return *unwrap(GPU_context_active_get())->texture_pool;
+}
+
+TexturePoolImpl::~TexturePoolImpl()
 {
   for (TextureHandle tex : acquired_) {
     GPU_texture_free(tex.texture);
@@ -26,7 +32,7 @@ TexturePool::~TexturePool()
   }
 }
 
-Texture *TexturePool::acquire_texture(int2 extent, TextureFormat format, eGPUTextureUsage usage)
+Texture *TexturePoolImpl::acquire_texture(int2 extent, TextureFormat format, eGPUTextureUsage usage)
 {
   /* Search pool for compatible released texture first. */
   int64_t match_index = -1;
@@ -62,20 +68,20 @@ Texture *TexturePool::acquire_texture(int2 extent, TextureFormat format, eGPUTex
   return tex;
 }
 
-void TexturePool::release_texture(Texture *tex)
+void TexturePoolImpl::release_texture(Texture *tex)
 {
   pool_.append({tex, 0});
   BLI_assert_msg(acquired_.remove({tex, 1}),
                  "Unacquired texture passed to TexturePool::release_texture()");
 }
 
-void TexturePool::offset_texture_counter(Texture *tex, int offset)
+void TexturePoolImpl::offset_texture_counter(Texture *tex, int offset)
 {
   int counter = acquired_.lookup_key({tex, 0}).counter;
   acquired_.add_overwrite({tex, counter + offset});
 }
 
-void TexturePool::reset(bool force_free)
+void TexturePoolImpl::reset(bool force_free)
 {
 #ifndef NDEBUG
   /* Iterate acquired textures, and ensure the internal counter equals 0; otherwise
@@ -98,23 +104,6 @@ void TexturePool::reset(bool force_free)
       tex.counter++;
     }
   }
-}
-
-TexturePool &TexturePool::get()
-{
-  BLI_assert(GPU_context_active_get() != nullptr);
-  return *unwrap(GPU_context_active_get())->texture_pool;
-}
-
-TexturePool *GPU_texturepool_create()
-{
-  TexturePool *pool = GPUBackend::get()->texturepool_alloc();
-  return pool;
-}
-
-void GPU_texturepool_free(TexturePool *pool)
-{
-  delete pool;
 }
 
 }  // namespace blender::gpu
