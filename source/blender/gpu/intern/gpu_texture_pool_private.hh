@@ -11,7 +11,6 @@
 #include "GPU_texture_pool.hh"
 
 namespace blender::gpu {
-
 /**
  * Old texture pool implementation, to be used while a backend-specific
  * implementation is not yet available.
