@@ -2,7 +2,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0 */
 
-#ifdef __HIPRT__
+#ifdef __KERNEL_HIPRT__
 
 ccl_gpu_kernel_threads(GPU_HIPRT_KERNEL_BLOCK_NUM_THREADS)
     ccl_gpu_kernel_signature(integrator_intersect_closest,
@@ -115,4 +115,4 @@ ccl_gpu_kernel_threads(GPU_HIPRT_KERNEL_BLOCK_NUM_THREADS)
 }
 ccl_gpu_kernel_postfix
 
-#endif /* __HIPRT__ */
+#endif /* __KERNEL_HIPRT__ */
