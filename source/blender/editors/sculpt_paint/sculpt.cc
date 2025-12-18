@@ -3904,16 +3904,22 @@ static void smooth_brush_toggle_on(const bContext *C, Paint *paint, StrokeCache 
 
   if (ELEM(cur_brush->sculpt_brush_type,
            SCULPT_BRUSH_TYPE_SLIDE_RELAX,
-           SCULPT_BRUSH_TYPE_DRAW_FACE_SETS,
-           SCULPT_BRUSH_TYPE_PAINT,
-           SCULPT_BRUSH_TYPE_SMEAR))
+           SCULPT_BRUSH_TYPE_DRAW_FACE_SETS))
   {
     /* Do nothing, this brush has its own smooth mode. */
     return;
   }
 
-  /* Switch to the smooth brush if possible. */
-  BKE_paint_brush_set_essentials(bmain, paint, "Smooth");
+  if (ELEM(cur_brush->sculpt_brush_type,
+          SCULPT_BRUSH_TYPE_PAINT,
+          SCULPT_BRUSH_TYPE_SMEAR)) {
+    /* Switch to the blur brush if possible. */
+    BKE_paint_brush_set_essentials(bmain, paint, "Blur");
+  } else {
+    /* Switch to the smooth brush if possible. */
+    BKE_paint_brush_set_essentials(bmain, paint, "Smooth");
+  }
+
   Brush *smooth_brush = BKE_paint_brush(paint);
 
   if (!smooth_brush) {
