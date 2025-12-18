@@ -3439,6 +3439,8 @@ static void do_brush_action(const Depsgraph &depsgraph,
                               node_mask,
                               *cursor_sample_result.plane_normal,
                               *cursor_sample_result.plane_center);
+    case SCULPT_BRUSH_TYPE_BLUR:
+      color::do_blur_brush(depsgraph, paint_mode_settings, sd, ob, node_mask, texnode_mask);
       break;
   }
 
