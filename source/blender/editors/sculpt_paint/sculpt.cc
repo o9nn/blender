@@ -3827,6 +3827,8 @@ static const char *sculpt_brush_type_name(const Sculpt &sd)
       return "Smear Brush";
     case SCULPT_BRUSH_TYPE_PLANE:
       return "Plane Brush";
+    case SCULPT_BRUSH_TYPE_BLUR:
+      return "Blur Brush";
   }
 
   return "Sculpting";
