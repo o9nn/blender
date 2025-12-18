@@ -888,24 +888,48 @@ void do_smear_brush(const Depsgraph &depsgraph,
 
   BKE_curvemapping_init(brush.curve_distance_falloff);
 
-  /* Smooth colors mode. */
-  if (ss.cache->alt_smooth) {
-    threading::EnumerableThreadSpecific<ColorPaintLocalData> all_tls;
-    node_mask.foreach_index(GrainSize(1), [&](const int i) {
-      ColorPaintLocalData &tls = all_tls.local();
-      do_color_smooth_task(depsgraph,
-                           ob,
-                           vert_positions,
-                           vert_normals,
-                           faces,
-                           corner_verts,
-                           vert_to_face_map,
-                           attribute_data,
-                           brush,
-                           nodes[i],
-                           tls,
-                           color_attribute);
-    });
+  /* Smear mode. */
+  node_mask.foreach_index(GrainSize(1), [&](const int i) {
+    for (const int vert : nodes[i].verts()) {
+      ss.cache->paint_brush.prev_colors[vert] = color_vert_get(faces,
+                                                               corner_verts,
+                                                               vert_to_face_map,
+                                                               color_attribute.span,
+                                                               color_attribute.domain,
+                                                               vert);
+    }
+  });
+  threading::EnumerableThreadSpecific<ColorPaintLocalData> all_tls;
+  node_mask.foreach_index(GrainSize(1), [&](const int i) {
+    ColorPaintLocalData &tls = all_tls.local();
+    do_smear_brush_task(depsgraph,
+                        ob,
+                        vert_positions,
+                        vert_normals,
+                        faces,
+                        corner_verts,
+                        vert_to_face_map,
+                        attribute_data,
+                        brush,
+                        nodes[i],
+                        tls,
+                        color_attribute);
+  });
+
+  pbvh.tag_attribute_changed(node_mask, mesh.active_color_attribute);
+  color_attribute.finish();
+}
+
+void do_blur_brush(const Depsgraph &depsgraph,
+                    PaintModeSettings &paint_mode_settings,
+                    const Sculpt &sd,
+                    Object &ob,
+                    const IndexMask &node_mask,
+                    const IndexMask &texnode_mask)
+{
+  if (SCULPT_use_image_paint_brush(paint_mode_settings, ob)) {
+    SCULPT_do_paint_brush_image(depsgraph, paint_mode_settings, sd, ob, texnode_mask);
+    return;
   }
   else {
     /* Smear mode. */
