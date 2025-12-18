@@ -605,28 +605,6 @@ void do_paint_brush(const Depsgraph &depsgraph,
     return;
   }
 
-  if (ss.cache->alt_smooth) {
-    threading::EnumerableThreadSpecific<ColorPaintLocalData> all_tls;
-    node_mask.foreach_index(GrainSize(1), [&](const int i) {
-      ColorPaintLocalData &tls = all_tls.local();
-      do_color_smooth_task(depsgraph,
-                           ob,
-                           vert_positions,
-                           vert_normals,
-                           faces,
-                           corner_verts,
-                           vert_to_face_map,
-                           attribute_data,
-                           brush,
-                           nodes[i],
-                           tls,
-                           color_attribute);
-    });
-    pbvh.tag_attribute_changed(node_mask, mesh.active_color_attribute);
-    color_attribute.finish();
-    return;
-  }
-
   /* Regular Paint mode. */
 
   /* Wet paint color sampling. */
