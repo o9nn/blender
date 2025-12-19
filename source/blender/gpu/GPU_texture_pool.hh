@@ -31,7 +31,7 @@ struct TexturePool {
                                    eGPUTextureUsage usage = GPU_TEXTURE_USAGE_GENERAL) = 0;
 
   /* Release the texture back into the pool so it can be reused. */
-  virtual void release_texture(Texture *tmp_tex) = 0;
+  virtual void release_texture(Texture *tex) = 0;
 
   /* Validate acquired texture counters and release unused textures.
    * If `force_free` is true, free unused texture memory inside the pool. */
