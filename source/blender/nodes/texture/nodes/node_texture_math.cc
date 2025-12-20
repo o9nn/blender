@@ -33,7 +33,7 @@ NODE_STORAGE_FUNCS(NodeShaderMath)
 
 static void node_texture_math_init(bNodeTree * /*tree*/, bNode *node)
 {
-  NodeShaderMath *data = MEM_callocN<NodeShaderMath>(__func__);
+  NodeShaderMath *data = MEM_new_for_free<NodeShaderMath>(__func__);
   data->operation = NODE_MATH_ADD;
   data->use_clamp = 0;
   node->storage = data;
