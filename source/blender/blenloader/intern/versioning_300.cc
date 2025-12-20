@@ -1099,8 +1099,7 @@ void do_versions_after_linking_300(FileData * /*fd*/, Main *bmain)
       if (ntree->type == NTREE_GEOMETRY) {
         LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
           if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
-            NodeShaderMath *storage = (NodeShaderMath *)MEM_callocN(sizeof(NodeShaderMath),
-                                                                    __func__);
+            NodeShaderMath *storage = (NodeShaderMath *)MEM_new_for_free<NodeShaderMath>(__func__);
             storage->operation = node->custom1;
             storage->use_clamp = node->custom2 != 0;
             node->storage = storage;

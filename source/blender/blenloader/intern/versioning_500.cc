@@ -1278,7 +1278,7 @@ static void do_version_convert_to_generic_nodes(bNodeTree *node_tree)
         STRNCPY(node->idname, "ShaderNodeMath");
 
         /* Transfer options from node to NodeShaderMath storage. */
-        NodeShaderMath *data = MEM_callocN<NodeShaderMath>(__func__);
+        NodeShaderMath *data = MEM_new_for_free<NodeShaderMath>(__func__);
         data->operation = node->custom1;
         data->use_clamp = node->custom2 & SHD_MATH_CLAMP ? 1 : 0;
         node->storage = data;
@@ -4411,7 +4411,7 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
       LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
         /* Initialize storage for legacy-migrated Math nodes that might be missing it. */
         if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
-          NodeShaderMath *storage = MEM_callocN<NodeShaderMath>(__func__);
+          NodeShaderMath *storage = MEM_new_for_free<NodeShaderMath>(__func__);
           storage->operation = node->custom1;
           storage->use_clamp = (node->custom2 & SHD_MATH_CLAMP) ? 1 : 0;
           node->storage = storage;
