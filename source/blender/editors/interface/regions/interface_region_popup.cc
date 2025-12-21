@@ -401,7 +401,7 @@ static void ui_popup_block_position(wmWindow *window,
   }
 
   /* Keep a list of these, needed for pull-down menus. */
-  SafetyRect *saferct = MEM_callocN<SafetyRect>(__func__);
+  SafetyRect *saferct = MEM_new_for_free<SafetyRect>(__func__);
   saferct->parent = butrct;
   saferct->safety = block->safety;
   BLI_freelistN(&block->saferct);
@@ -646,8 +646,8 @@ Block *popup_block_refresh(bContext *C, PopupBlockHandle *handle, ARegion *butre
   BLI_assert(!handle->refresh || handle->can_refresh);
 
 #ifndef NDEBUG
-  wmEvent *event_back = window->eventstate;
-  wmEvent *event_last_back = window->event_last_handled;
+  wmEvent *event_back = window->runtime->eventstate;
+  wmEvent *event_last_back = window->runtime->event_last_handled;
 #endif
 
   /* create ui block */
@@ -681,7 +681,7 @@ Block *popup_block_refresh(bContext *C, PopupBlockHandle *handle, ARegion *butre
    * Since it's difficult to control logic which is called indirectly here,
    * clear the `eventstate` entirely to ensure it's never used when refreshing a popup. */
 #ifndef NDEBUG
-  window->eventstate = nullptr;
+  window->runtime->eventstate = nullptr;
 #endif
 
   if (block->handle) {
@@ -726,7 +726,7 @@ Block *popup_block_refresh(bContext *C, PopupBlockHandle *handle, ARegion *butre
   }
   else {
     /* Keep a list of these, needed for pull-down menus. */
-    SafetyRect *saferct = MEM_callocN<SafetyRect>(__func__);
+    SafetyRect *saferct = MEM_new_for_free<SafetyRect>(__func__);
     saferct->safety = block->safety;
     BLI_addhead(&block->saferct, saferct);
   }
@@ -867,8 +867,8 @@ Block *popup_block_refresh(bContext *C, PopupBlockHandle *handle, ARegion *butre
   ED_region_update_rect(region);
 
 #ifndef NDEBUG
-  window->eventstate = event_back;
-  window->event_last_handled = event_last_back;
+  window->runtime->eventstate = event_back;
+  window->runtime->event_last_handled = event_last_back;
 #endif
 
   return block;
@@ -908,7 +908,7 @@ PopupBlockHandle *popup_block_create(bContext *C,
   handle->popup_create_vars.arg_free = arg_free;
   handle->popup_create_vars.but = but;
   handle->popup_create_vars.butregion = but ? butregion : nullptr;
-  copy_v2_v2_int(handle->popup_create_vars.event_xy, window->eventstate->xy);
+  copy_v2_v2_int(handle->popup_create_vars.event_xy, window->runtime->eventstate->xy);
 
   /* create area region */
   ARegion *region = region_temp_add(CTX_wm_screen(C));
@@ -1224,7 +1224,7 @@ static void notification_region_draw_overlay_fn(const bContext * /*C*/, ARegion 
   data->line_color[3] = data->opacity;
   data->text_color[3] = data->opacity;
 
-  bTheme *btheme = GetTheme();
+  bTheme *btheme = theme::theme_get();
   const float corner_radius = btheme->tui.wcol_menu_back.roundness * U.widget_unit;
   rctf rect = {NOTIFICATION_MARGIN,
                float(region->winx) - NOTIFICATION_MARGIN,
@@ -1236,7 +1236,7 @@ static void notification_region_draw_overlay_fn(const bContext * /*C*/, ARegion 
   /* Background. */
   draw_dropshadow(&rect,
                   corner_radius,
-                  ThemeMenuShadowWidth(),
+                  theme::get_menu_shadow_width(),
                   1.0f,
                   btheme->tui.menu_shadow_fac * data->opacity);
   draw_roundbox_4fv(&rect, true, corner_radius, data->bg_color);
@@ -1364,11 +1364,11 @@ void notification(bScreen *screen, blender::StringRef message, int icon, eReport
   data->time_hide = data->time_display + display_seconds;
   data->time_end = data->time_hide + NOTIFICATION_FADE_OUT;
 
-  bTheme *btheme = GetTheme();
+  bTheme *btheme = theme::theme_get();
   rgba_uchar_to_float(data->text_color, btheme->tui.wcol_menu_back.text_sel);
   rgba_uchar_to_float(data->bg_color, btheme->tui.wcol_menu_back.inner);
 
-  GetThemeColorShade4fv(icon_colorid_from_report_type(report_type), 20, data->line_color);
+  theme::get_color_shade_4fv(icon_colorid_from_report_type(report_type), 20, data->line_color);
 
   const float blend_factor = btheme->tui.notification_blend;
   interp_v4_v4v4(data->bg_color, data->bg_color, data->line_color, blend_factor);
