@@ -19,7 +19,7 @@
 namespace blender::gpu {
 
 class TexturePool {
-public:
+ public:
   virtual ~TexturePool() = default;
 
   /* Return the texture pool from the active GPUContext.
