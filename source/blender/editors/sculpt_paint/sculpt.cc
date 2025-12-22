@@ -2253,11 +2253,10 @@ static float brush_strength(const Sculpt &sd,
     case SCULPT_BRUSH_TYPE_SLIDE_RELAX:
       return alpha * pressure * overlap * feather * 2.0f;
     case SCULPT_BRUSH_TYPE_PAINT:
-    case SCULPT_BRUSH_TYPE_BLUR:
-      /* TODO: Validate strength calculation for SCULPT_BRUSH_TYPE_BLUR */
       final_pressure = pressure * pressure;
       return final_pressure * overlap * feather;
     case SCULPT_BRUSH_TYPE_SMEAR:
+    case SCULPT_BRUSH_TYPE_BLUR:
     case SCULPT_BRUSH_TYPE_DISPLACEMENT_SMEAR:
       return alpha * pressure * overlap * feather;
     case SCULPT_BRUSH_TYPE_CLAY_STRIPS:
